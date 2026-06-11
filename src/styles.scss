@@ -1,1 +1,54 @@
 /* You can add global styles to this file, and also import other style files */
+body {
+  margin: 0;
+  padding: 0;
+}
+.flight-search-grid {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  .field-box {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 150px;
+
+    label {
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .p-dropdown {
+      width: 100% !important;
+
+      .p-dropdown-label {
+        font-size: 16px;
+        font-weight: 500;
+        color: #333;
+        padding: 0.5rem;
+      }
+
+      .p-dropdown-trigger {
+        width: 2rem;
+      }
+    }
+  }
+}
+
+/* PrimeNG input ko invisible karo, hide nahi */
+:host ::ng-deep .calendar-overlay-input {
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer;
+}
+
+/* Calendar icon bhi hide */
+:host ::ng-deep .p-datepicker-trigger {
+  display: none !important;
+}

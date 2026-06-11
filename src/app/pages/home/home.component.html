@@ -1,0 +1,432 @@
+<app-header></app-header>
+<div class="hero-section">
+  <div class="overlay">
+    <div class="search-container">
+      <form [formGroup]="searchForm">
+        <!-- Trip Type -->
+        <div class="trip-options">
+          <p-radioButton name="tripType" value="oneway" formControlName="tripType"></p-radioButton>
+          <label>One Way</label>
+
+          <p-radioButton name="tripType" value="roundtrip"formControlName="tripType"></p-radioButton>
+          <label>Round Trip</label>
+
+          <p-radioButton name="tripType" value="multicity" formControlName="tripType"></p-radioButton>
+          <label>Multi City</label>
+        </div>
+        @if (searchForm.get('tripType')?.value === 'oneway') {
+        <div class="flight-search-grid">
+          <!-- From & To Combined -->
+          <div class="route-card">
+             <div class="route-section">
+               <label>From</label>
+               <input type="text" class="city-input" formControlName="from" placeholder="Select City">
+           </div>
+
+          <div class="swap-circle">
+            <button pButton type="button" icon="pi pi-arrow-right-arrow-left"
+              (click)="swapCities()">
+            </button>
+          </div>
+
+          <div class="route-section">
+            <label>To</label>
+            <input  type="text"class="city-input" formControlName="to" placeholder="Select City">
+          </div>
+       </div>
+          <!-- Depart -->
+          <div class="date-box">
+            <label>Depart</label>
+            <div class="date-value">
+              {{ searchForm.get('departureDate')?.value | date:'dd MMM yy' }}
+            </div>
+            <div class="day-value">
+              {{ searchForm.get('departureDate')?.value | date:'EEEE' }}
+            </div>
+            <p-calendar formControlName="departureDate" appendTo="body" [minDate]="minDate" [showIcon]="false">
+            </p-calendar>
+          </div>
+
+          <!-- Travellers -->
+          <div class="traveller-box" (click)="showTravellerDialog = true">
+            <label>Traveller & Class</label>
+            <div class="traveller-value">
+              {{ adults + children + infants }} Travellers
+            </div>
+            <div class="class-text">
+              {{ travelClass }}
+            </div>
+         </div>
+        </div>
+       }
+
+       @if (searchForm.get('tripType')?.value === 'roundtrip') {
+        <div class="roundtrip-grid">
+          <!-- FROM TO -->
+          <div class="route-card">
+            <div class="route-section">
+              <label>From</label>
+              <input type="text" class="city-input" formControlName="from"placeholder="Select City">
+           </div>
+            <div class="swap-circle">
+              <button pButton type="button" icon="pi pi-arrow-right-arrow-left"
+                (click)="swapCities()">
+              </button>
+            </div>
+            <div class="route-section">
+              <label>To</label>
+              <input type="text" class="city-input" formControlName="to" placeholder="Select City">
+            </div>
+          </div>
+
+          <!-- DEPART -->
+          <div class="date-box">
+            <label>Depart</label>
+            <div class="date-value">
+              {{ searchForm.get('departureDate')?.value | date:'dd MMM yy' }}
+            </div>
+
+            <div class="day-value">
+              {{ searchForm.get('departureDate')?.value | date:'EEEE' }}
+            </div>
+
+            <p-calendar formControlName="departureDate" appendTo="body"
+              [showIcon]="false">
+            </p-calendar>
+          </div>
+
+          <!-- RETURN -->
+          <div class="date-box return-box">
+
+            <button type="button" class="clear-return" (click)="searchForm.patchValue({ returnDate: null })">
+              <i class="pi pi-times"></i>
+            </button>
+            <label>Return</label>
+            @if (searchForm.get('returnDate')?.value) {
+
+              <div class="date-value">
+                {{ searchForm.get('returnDate')?.value | date:'dd MMM yy' }}
+              </div>
+
+              <div class="day-value">
+                {{ searchForm.get('returnDate')?.value | date:'EEEE' }}
+              </div>
+
+            } @else {
+
+              <div class="date-placeholder">
+                Select Date
+              </div>
+
+            }
+
+            <p-calendar formControlName="returnDate" appendTo="body"
+              [showIcon]="false">
+            </p-calendar>
+          </div>
+          <!-- TRAVELLER -->
+          <div class="traveller-box" (click)="showTravellerDialog = true">
+            <label>Traveller & Class</label>
+            <div class="traveller-value">
+              {{ adults + children + infants }}
+              Traveller{{ adults + children + infants > 1 ? 's' : '' }}
+            </div>
+
+            <div class="class-text">
+              {{ travelClass }}
+            </div>
+
+          </div>
+
+        </div>
+      }
+
+        @if (searchForm.get('tripType')?.value === 'multicity') {
+           <div class="multicity-wrapper">
+              @for (route of routes; track i; let i = $index) {
+                  <div class="multi-row">
+                      <!-- FROM / TO -->
+                    <div class="route-card">
+                       <div class="route-section">
+                          <label>From</label>
+                          <input type="text" class="city-input"
+                            [(ngModel)]="route.from"
+                            [ngModelOptions]="{standalone:true}"
+                            placeholder="Select City">
+
+          </div>
+
+          <div class="swap-circle">
+            <button pButton type="button" icon="pi pi-arrow-right-arrow-left"
+              (click)="swapRoute(i)">
+            </button>
+
+          </div>
+
+          <div class="route-section">
+            <label>To</label>
+            <input type="text" class="city-input" [(ngModel)]="route.to" [ngModelOptions]="{standalone:true}"
+              placeholder="Select City">
+          </div>
+
+        </div>
+
+        <!-- DATE -->
+
+        <div class="date-box">
+
+          <label>Depart</label>
+
+          @if (route.date) {
+
+            <div class="date-value">
+              {{ route.date | date:'dd MMM yy' }}
+            </div>
+
+            <div class="day-value">
+              {{ route.date | date:'EEEE' }}
+            </div>
+
+          } @else {
+
+            <div class="date-placeholder">
+              Select Date
+            </div>
+
+          }
+
+          <p-calendar
+            [(ngModel)]="route.date"
+            [ngModelOptions]="{standalone:true}"
+            appendTo="body"
+            [showIcon]="false">
+          </p-calendar>
+
+        </div>
+
+        <!-- TRAVELLER (ONLY FIRST ROW) -->
+
+        @if (i === 0) {
+
+          <div
+            class="traveller-box"
+            (click)="showTravellerDialog = true">
+
+            <label>Traveller & Class</label>
+
+            <div class="traveller-value">
+              {{ adults + children + infants }}
+              Traveller{{ adults + children + infants > 1 ? 's' : '' }}
+            </div>
+
+            <div class="class-text">
+              {{ travelClass }}
+            </div>
+
+          </div>
+
+        }
+
+        <!-- ADD ROUTE BUTTON (ONLY LAST ROW) -->
+
+       <div class="route-action">
+
+          @if (i > 0 && i < routes.length - 1) {
+
+            <button
+              type="button"
+              class="remove-route-btn"
+              (click)="removeRoute(i)">
+
+              <i class="pi pi-times-circle"></i>
+              Remove Route
+
+            </button>
+
+          }
+
+          @if (i === routes.length - 1) {
+
+            <button
+              type="button"
+              class="add-route-btn"
+              (click)="addRoute()">
+
+              <i class="pi pi-plus"></i>
+              Add another Route
+
+            </button>
+
+          }
+       </div>
+      </div>
+    }
+  </div>
+
+       }
+
+        <!-- Bottom -->
+        <div class="bottom-section">
+
+          <div class="direct-flight">
+
+            <p-checkbox
+              formControlName="directFlight"
+              binary="true">
+            </p-checkbox>
+
+            <span>Direct flights</span>
+
+          </div>
+
+        </div>
+
+        <!-- Search Button -->
+        <div class="search-btn-wrapper">
+
+          <button
+            pButton
+            type="button"
+            label="Search"
+            icon="pi pi-search"
+            class="search-button"
+            (click)="searchFlights()">
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+</div>
+<app-footer></app-footer>
+<p-dialog
+    [(visible)]="showTravellerDialog"
+    [modal]="true"
+    [closable]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [style]="{width:'360px'}"
+    header="Select Class & Traveller">
+
+  <!-- Class -->
+
+  <div class="traveller-section">
+
+    <p-dropdown
+      [options]="classOptions"
+      [(ngModel)]="travelClass"
+      placeholder="Select Class">
+    </p-dropdown>
+
+  </div>
+
+  <!-- Adults -->
+
+  <div class="counter-row">
+
+    <div>
+      <div class="title">Adults</div>
+      <div class="subtitle">12+ Years</div>
+    </div>
+
+    <div class="counter">
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-minus"
+        (click)="decrease('adult')">
+      </button>
+
+      <span>{{ adults }}</span>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        (click)="increase('adult')">
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Children -->
+
+  <div class="counter-row">
+
+    <div>
+      <div class="title">Children</div>
+      <div class="subtitle">2-12 Years</div>
+    </div>
+
+    <div class="counter">
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-minus"
+        [disabled]="children === 0"
+        (click)="decrease('child')">
+      </button>
+
+      <span>{{ children }}</span>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        (click)="increase('child')">
+      </button>
+
+    </div>
+
+  </div>
+
+  <!-- Infants -->
+
+  <div class="counter-row">
+
+    <div>
+      <div class="title">Infants</div>
+      <div class="subtitle">0-23 Months</div>
+    </div>
+
+    <div class="counter">
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-minus"
+        [disabled]="infants === 0"
+        (click)="decrease('infant')">
+      </button>
+
+      <span>{{ infants }}</span>
+
+      <button
+        pButton
+        type="button"
+        icon="pi pi-plus"
+        (click)="increase('infant')">
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="apply-btn">
+
+    <button
+      pButton
+      type="button"
+      label="Apply"
+      (click)="showTravellerDialog=false">
+    </button>
+
+  </div>
+
+</p-dialog>
